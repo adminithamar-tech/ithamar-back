@@ -1,15 +1,27 @@
 {
   "name": "ithamar-backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "ITHAMAR · API, panel de administración y agente de seguimiento. Sitio creado por RiDs.",
-  "main": "server.js",
+  "type": "module",
+  "main": "src/index.js",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "importar": "node scripts/importar.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "author": "RiDs (https://www.rids.cl)",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  }
 }
