@@ -37,6 +37,29 @@ export function configInicial() {
 }
 export const serviciosIniciales = () => CATALOGO.servicios.map((x, i) => ({ id: uid(), activo: true, orden: i + 1, necesidades: [], ...x }));
 
+/* Versión del catálogo: al subirla, actualizarCatalogo() aplica los cambios a una base ya existente. */
+export const CATALOGO_VERSION = 3;
+
+/** Lleva una base existente a la versión actual del catálogo, sin tocar lo que la administradora editó. */
+export async function actualizarCatalogo() {
+  const meta = (await getDoc('meta')) || {};
+  const v = meta.catalogoV ?? 2;
+  if (v >= CATALOGO_VERSION) return [];
+  const cambios = [];
+  await tx(async c => {
+    if (v < 3) {
+      // v3: nueva necesidad «Quiero reducir y reafirmar» → servicios de la categoría reductivo
+      for (const s of await Servicios.todos('', [], c)) {
+        if (s.categoria !== 'reductivo' || (s.necesidades || []).includes('reducir')) continue;
+        await Servicios.guardar({ ...s, necesidades: [...(s.necesidades || []), 'reducir'] }, c);
+        cambios.push(s.nombre);
+      }
+    }
+    await setDoc('meta', { ...meta, catalogoV: CATALOGO_VERSION }, c);
+  });
+  return cambios;
+}
+
 /** Crea la base con los datos iniciales si está vacía. Devuelve la clave inicial generada (si hubo). */
 export async function sembrar() {
   if (await getDoc('admin')) return null;
@@ -47,7 +70,7 @@ export async function sembrar() {
     await setDoc('sitio', configInicial(), c);
     await setDoc('agente', structuredClone(AGENTE_DEFECTO), c);
     await setDoc('seguidos', {}, c);
-    await setDoc('meta', { catalogoV: 2 }, c);
+    await setDoc('meta', { catalogoV: CATALOGO_VERSION }, c);
     for (const s of serviciosIniciales()) await Servicios.insertar(s, c);
   });
   return { usuario: CONFIG.adminUsuarioInicial, clave, generada };

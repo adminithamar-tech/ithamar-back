@@ -9,7 +9,7 @@ import helmet from 'helmet';
 import path from 'node:path';
 import { CONFIG } from './config.js';
 import { migrar, pool } from './db.js';
-import { sembrar } from './negocio.js';
+import { sembrar, actualizarCatalogo, CATALOGO_VERSION } from './negocio.js';
 import { cicloAgente } from './agente.js';
 import publicas from './rutas/publicas.js';
 import admin, { limpiarSesiones } from './rutas/admin.js';
@@ -70,6 +70,8 @@ app.use((err, req, res, next) => {
 
 await migrar();
 const inicial = await sembrar();
+const catalogo = await actualizarCatalogo();
+if (catalogo.length) console.log(`  Catálogo actualizado a v${CATALOGO_VERSION}: ${catalogo.join(', ')}`);
 app.listen(CONFIG.port, CONFIG.host, () => {
   console.log(`\n  🌷 ITHAMAR API funcionando en http://localhost:${CONFIG.port}/api${CONFIG.frontDist ? `\n  Sitio:  http://localhost:${CONFIG.port}\n  Panel:  http://localhost:${CONFIG.port}/admin` : ''}\n`);
   if (inicial) {

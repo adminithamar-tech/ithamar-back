@@ -36,6 +36,7 @@ const CATALOGO = {
     { id: 'tension', titulo: 'Tengo tensión y dolor muscular', texto: 'Masaje descontracturante, mixto o deportivo.' },
     { id: 'relajar', titulo: 'Necesito relajarme', texto: 'Masaje de relajación, aromaterapia y experiencia restaurativa.' },
     { id: 'piernas', titulo: 'Siento mis piernas cansadas', texto: 'Drenaje linfático y recovery, según evaluación y condiciones de salud.' },
+    { id: 'reducir', titulo: 'Quiero reducir y reafirmar', texto: 'Masaje reductivo con maderoterapia, electroestimulación, infrarrojo y ondas rusas.' },
     { id: 'recuperar', titulo: 'Quiero recuperarme y descansar', texto: 'Sauna Recovery, presoterapia y experiencias de recuperación.' },
     { id: 'embarazo', titulo: 'Estoy embarazada', texto: 'Masaje seguro en camilla especial, con cojines de soporte.' },
     { id: 'rutina', titulo: 'Quiero bienestar en mi rutina', texto: 'Yoga, terapias holísticas y autocuidado.' },
@@ -92,7 +93,7 @@ const CATALOGO = {
       nota: 'El tiempo y las zonas pueden variar según el tipo de retención, ganglios de activación o condición postoperatoria, de acuerdo con indicación médica cuando corresponda. Los packs se usan dentro del período establecido.' },
 
     // ---------- REDUCTIVO ----------
-    { nombre: 'Drenaje Reductivo y Reafirmante', categoria: 'reductivo', imagen: 'img/fotos/img_4391.webp', necesidades: [],
+    { nombre: 'Drenaje Reductivo y Reafirmante', categoria: 'reductivo', imagen: 'img/fotos/img_4391.webp', necesidades: ['reducir'],
       descripcion: 'Técnica manual con maderoterapia, electroestimulación, infrarrojo y ondas rusas, para favorecer el drenaje, mejorar la apariencia de la piel y complementar objetivos de modelación y reafirmación.',
       zonas: 'Abdomen (cintura y cadera), espalda (pliegue del sostén), brazos, piernas (muslos).',
       opciones: [
