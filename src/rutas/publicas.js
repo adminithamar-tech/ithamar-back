@@ -118,17 +118,20 @@ r.post('/suscriptores', limiteFormularios, json(1e4), ah(async (req, res) => {
   if (!b.aceptaPrivacidad || !b.aceptaComunicaciones) throw new HttpError(400, 'Necesitamos ambas autorizaciones');
   const { descuento } = await getSitio();
   const h = huella(s.correo);
-  await tx(async c => {
+  // Todo lo de la transacción usa su conexión (c). track() pide otra conexión del pool:
+  // llamarlo dentro de la transacción bloqueaba el backend con 10+ inscripciones simultáneas.
+  const nueva = await tx(async c => {
     const { rows } = await q('SELECT id FROM suscriptores WHERE correo_huella = $1 FOR UPDATE', [h], c);
     if (rows[0]) {
       const prev = await Suscriptores.uno(rows[0].id, c);
       await Suscriptores.guardar({ ...prev, ...s, actualizado: ahora() }, c);
-    } else {
-      const fecha = ahora();
-      await Suscriptores.insertar({ id: uid(), ...s, fecha, codigo: 'BIENVENIDA' + descuento, consentimiento: { privacidad: true, comunicaciones: true, fecha }, usado: false }, c, { correo_huella: h });
-      await track('suscripcion');
+      return false;
     }
+    const fecha = ahora();
+    await Suscriptores.insertar({ id: uid(), ...s, fecha, codigo: 'BIENVENIDA' + descuento, consentimiento: { privacidad: true, comunicaciones: true, fecha }, usado: false }, c, { correo_huella: h });
+    return true;
   });
+  if (nueva) await track('suscripcion');
   res.status(201).json({ ok: true, codigo: 'BIENVENIDA' + descuento });
 }));
 

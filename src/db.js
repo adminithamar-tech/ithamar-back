@@ -11,6 +11,10 @@ export const pool = new pg.Pool({
   connectionString: CONFIG.databaseUrl,
   ssl: CONFIG.databaseSsl ? { rejectUnauthorized: false } : undefined,
   max: 10,
+  // Si el pool se agota, fallar con error en 10 s en vez de esperar para siempre,
+  // y cortar transacciones abandonadas a los 30 s para que no retengan conexiones.
+  connectionTimeoutMillis: 10_000,
+  idle_in_transaction_session_timeout: 30_000,
 });
 pool.on('error', e => console.error('PostgreSQL:', e.message));
 
