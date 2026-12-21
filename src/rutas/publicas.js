@@ -1,7 +1,7 @@
 /* API pública: la usa el sitio (sin sesión) */
 import express from 'express';
 import crypto from 'node:crypto';
-import { rateLimit } from 'express-rate-limit';
+import { limitar } from '../limites.js';
 import { q, tx, Servicios, Reservas, Suscriptores, Leads, GiftCards } from '../db.js';
 import { huella, uid } from '../cifrado.js';
 import { CATALOGO, TIPOS, getSitio, track, range, ahora, telKey } from '../negocio.js';
@@ -13,8 +13,8 @@ import {
 export const ah = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const json = limit => express.json({ limit, type: () => true });
 
-const limiteEventos = rateLimit({ windowMs: 60e3, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, handler: (req, res) => res.status(429).json({ ok: false }) });
-const limiteFormularios = rateLimit({ windowMs: 60e3, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false, handler: (req, res) => res.status(429).json({ error: 'Demasiadas solicitudes seguidas. Espera un minuto e intenta de nuevo.' }) });
+const limiteEventos = limitar({ windowMs: 60e3, limit: 60, handler: (req, res) => res.status(429).json({ ok: false }) });
+const limiteFormularios = limitar({ windowMs: 60e3, limit: 20, handler: (req, res) => res.status(429).json({ error: 'Demasiadas solicitudes seguidas. Espera un minuto e intenta de nuevo.' }) });
 
 const r = express.Router();
 

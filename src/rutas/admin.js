@@ -1,7 +1,7 @@
 /* API del panel de administración (requiere sesión, salvo el login) */
 import express from 'express';
 import crypto from 'node:crypto';
-import { rateLimit } from 'express-rate-limit';
+import { limitar } from '../limites.js';
 import { CONFIG } from '../config.js';
 import { q, tx, getDoc, setDoc, Servicios, Reservas, Suscriptores, Leads, GiftCards, Actividad, Auditoria, Envios } from '../db.js';
 import { uid, sha256, hashPassword, checkPassword } from '../cifrado.js';
@@ -33,8 +33,8 @@ async function sesionValida(req) {
 export const limpiarSesiones = () => q('DELETE FROM sesiones WHERE expira <= now()');
 
 /* ---------- Login ---------- */
-const limiteLogin = rateLimit({
-  windowMs: 15 * 60e3, limit: 5, skipSuccessfulRequests: true, standardHeaders: 'draft-7', legacyHeaders: false,
+const limiteLogin = limitar({
+  windowMs: 15 * 60e3, limit: 5, skipSuccessfulRequests: true,
   handler: (req, res) => res.status(429).json({ error: 'Demasiados intentos. Espera 15 minutos.' }),
 });
 
